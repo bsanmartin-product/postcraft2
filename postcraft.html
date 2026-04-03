@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PostCraft — LinkedIn Content Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f14;--bg2:#13161e;--bg3:#1a1e2a;--bg4:#222736;--surface:#1e2230;--surface2:#252a3a;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);--accent:#6c63ff;--accent2:#4ecdc4;--accent3:#ff6b6b;--amber:#f7b731;--text:#e8eaf0;--text2:#9aa0b8;--text3:#5a6080;--success:#4ecdc4;--r:12px;--rl:18px;--sb:252px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden}
+
+/* AUTH */
+#auth-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999}
+#auth-screen.hidden{display:none}
+.ac{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:34px;width:420px;max-width:95vw}
+.alogo{font-family:'Outfit',sans-serif;font-size:25px;font-weight:800;text-align:center;margin-bottom:3px;display:flex;align-items:center;justify-content:center;gap:8px}
+.adot{width:9px;height:9px;background:var(--accent);border-radius:50%}
+.asub{text-align:center;font-size:10px;color:var(--text3);margin-bottom:24px;letter-spacing:.07em;text-transform:uppercase}
+.atabs{display:flex;background:var(--bg3);border-radius:8px;padding:3px;margin-bottom:20px}
+.atab{flex:1;text-align:center;padding:7px;border-radius:6px;font-size:12px;cursor:pointer;color:var(--text2);transition:all .15s;font-weight:500}
+.atab.active{background:var(--surface2);color:var(--text)}
+.aform{display:none;flex-direction:column;gap:10px}
+.aform.active{display:flex}
+.albl{font-size:11px;color:var(--text2);margin-bottom:3px;font-weight:500}
+.ainp{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color .15s}
+.ainp:focus{border-color:var(--accent)}
+.abtn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:11px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;margin-top:4px;transition:background .15s}
+.abtn:hover{background:#7b74ff}
+.aerr{font-size:11px;color:var(--accent3);text-align:center;min-height:16px}
+.aok{font-size:11px;color:var(--success);text-align:center;min-height:16px}
+.alink{font-size:11px;color:var(--accent);text-align:center;cursor:pointer;text-decoration:underline}
+.ahr{height:1px;background:var(--border);margin:2px 0}
+
+/* SIDEBAR */
+.sidebar{width:var(--sb);min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border)}
+.logo-mark{font-family:'Outfit',sans-serif;font-size:19px;font-weight:800;display:flex;align-items:center;gap:7px}
+.logo-dot{width:7px;height:7px;background:var(--accent);border-radius:50%}
+.logo-sub{font-size:9px;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-top:2px}
+.sb-user{padding:9px 11px;margin:9px 9px 0;background:var(--bg3);border-radius:8px;display:flex;align-items:center;gap:7px;cursor:pointer}
+.sb-user:hover{background:var(--bg4)}
+.u-av{width:27px;height:27px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.u-nm{font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-em{font-size:9px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-nav{padding:9px;flex:1}
+.nav-sec{margin-bottom:16px}
+.nav-lbl{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:0 8px;margin-bottom:4px;font-weight:500}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;transition:all .15s;font-size:12px;color:var(--text2);position:relative}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(108,99,255,.15);color:var(--accent);font-weight:500}
+.nav-item.active::before{content:'';position:absolute;left:-9px;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--accent);border-radius:0 3px 3px 0}
+.ni{width:13px;height:13px;opacity:.7;flex-shrink:0}
+.nav-item.active .ni{opacity:1}
+.nbadge{margin-left:auto;background:var(--accent);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px}
+.sb-bot{padding:9px;border-top:1px solid var(--border)}
+.api-stat{background:var(--bg3);border-radius:7px;padding:8px 10px;display:flex;align-items:center;gap:7px;cursor:pointer}
+.api-stat:hover{background:var(--bg4)}
+.api-dot{width:6px;height:6px;border-radius:50%;background:var(--accent3);flex-shrink:0}
+
+/* MAIN */
+.main{margin-left:var(--sb);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:50px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:10px;position:sticky;top:0;background:var(--bg);z-index:50}
+.tb-title{font-family:'Outfit',sans-serif;font-size:15px;font-weight:600}
+.tb-sep{flex:1}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;transition:all .15s;border:none;font-weight:500}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#7b74ff}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}.btn-ghost:hover{background:var(--bg3);color:var(--text)}
+.btn-danger{background:rgba(255,107,107,.12);color:var(--accent3);border:1px solid rgba(255,107,107,.25)}
+.btn-success{background:rgba(78,205,196,.12);color:var(--success);border:1px solid rgba(78,205,196,.25)}
+.btn-sm{padding:4px 9px;font-size:11px}
+.content{padding:22px;flex:1}
+.page{display:none}.page.active{display:block}
+
+/* CARDS / FORMS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:16px}
+.c-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.c-ttl{font-family:'Outfit',sans-serif;font-size:13px;font-weight:600}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:18px}
+.mcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px}
+.mlbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.mval{font-family:'Outfit',sans-serif;font-size:22px;font-weight:700}
+.msub{font-size:10px;color:var(--text3);margin-top:2px}
+.fgrp{margin-bottom:11px}
+.flbl{font-size:11px;color:var(--text2);margin-bottom:3px;display:block;font-weight:500}
+.finp,.fta,.fsel{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:12px;transition:border-color .15s;outline:none}
+.finp:focus,.fta:focus,.fsel:focus{border-color:var(--accent)}
+.fta{resize:vertical;min-height:80px;line-height:1.6}
+.fsel{cursor:pointer;appearance:none}
+
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;align-items:center;justify-content:center}
+.modal-ov.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:22px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.mttl{font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;margin-bottom:3px}
+.msub2{font-size:11px;color:var(--text2);margin-bottom:18px}
+
+/* POSTS */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;transition:all .15s}
+.pcard:hover{border-color:var(--border2)}
+.pcst{display:inline-flex;font-size:9px;padding:2px 6px;border-radius:4px;margin-bottom:7px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.st-draft{background:rgba(247,183,49,.12);color:var(--amber)}
+.st-pub{background:rgba(78,205,196,.12);color:var(--success)}
+.pctxt{font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:8px;white-space:pre-wrap;word-break:break-word;max-height:120px;overflow:hidden}
+.pcmeta{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--text3)}
+.pcsty{background:var(--bg3);border-radius:3px;padding:1px 5px;font-size:9px;color:var(--text2)}
+.posts-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:16px}
+.ptab{padding:7px 15px;font-size:12px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;font-weight:500}
+.ptab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* HISTORY */
+.hist-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.hist-item:hover .hist-body{color:var(--text)}
+.hist-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.hist-body{font-size:12px;color:var(--text2);line-height:1.5;flex:1;white-space:pre-line}
+.hist-meta{font-size:10px;color:var(--text3);margin-top:3px}
+.hist-actions{display:flex;gap:4px;margin-top:6px}
+
+/* PROFILES */
+.pgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:18px}
+.profcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:14px;cursor:pointer;transition:all .15s;position:relative}
+.profcard:hover{border-color:var(--border2)}
+.profcard.pa{border-color:var(--accent);background:rgba(108,99,255,.06)}
+.profav{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:9px}
+.profnm{font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;margin-bottom:2px}
+.profind{font-size:10px;color:var(--text3);margin-bottom:7px}
+.proftags{display:flex;flex-wrap:wrap;gap:3px}
+.proftag{background:var(--bg3);border-radius:3px;padding:2px 5px;font-size:9px;color:var(--text2)}
+.pabadge{position:absolute;top:10px;right:10px;background:rgba(108,99,255,.15);color:var(--accent);font-size:8px;font-weight:700;padding:2px 5px;border-radius:4px;text-transform:uppercase}
+.addpcard{background:transparent;border:1px dashed var(--border2);border-radius:var(--rl);padding:14px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:130px;color:var(--text3)}
+.addpcard:hover{border-color:var(--accent);color:var(--accent)}
+
+/* FLOW */
+.fsteps{display:flex;align-items:center;margin-bottom:22px}
+.fstep{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);font-weight:500}
+.fstep.active{color:var(--text)}.fstep.done{color:var(--success)}
+.snum{width:21px;height:21px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--text3);flex-shrink:0}
+.fstep.active .snum{background:var(--accent);color:#fff}
+.fstep.done .snum{background:var(--success);color:var(--bg)}
+.sconn{flex:0 0 26px;height:1px;background:var(--border);margin:0 3px}
+.sconn.done{background:var(--success)}
+.srcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.srcc{border:1px solid var(--border);border-radius:var(--r);padding:12px;cursor:pointer;transition:all .15s;background:var(--surface);text-align:center}
+.srcc.sel{border-color:var(--accent);background:rgba(108,99,255,.08)}
+.srci{font-size:19px;margin-bottom:5px}
+.srcn{font-size:11px;font-weight:500}
+.srcd{font-size:9px;color:var(--text3);margin-top:1px}
+.styopts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+.stypill{border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;cursor:pointer;transition:all .15s;background:var(--surface);text-align:center}
+.stypill.sel{border-color:var(--accent2);background:rgba(78,205,196,.08);color:var(--accent2)}
+.styn{font-size:11px;font-weight:500}
+.styd{font-size:9px;color:var(--text3);margin-top:1px}
+.stypill.sel .styd{color:rgba(78,205,196,.65)}
+
+/* GENERATED POSTS — FULL VIEW */
+.gengrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gencard{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:14px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column}
+.gencard:hover{border-color:var(--accent)}
+.gencard.selp{border-color:var(--accent);background:rgba(108,99,255,.07)}
+.gbadge{display:inline-flex;font-size:9px;padding:2px 6px;border-radius:4px;margin-bottom:8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.gstory{background:rgba(247,183,49,.12);color:var(--amber)}
+.gvalue{background:rgba(108,99,255,.12);color:var(--accent)}
+.gopin{background:rgba(255,107,107,.12);color:var(--accent3)}
+.ghook{font-weight:600;font-size:12px;line-height:1.4;margin-bottom:7px;color:var(--text)}
+/* FULL body — not clamped */
+.gbody{font-size:11px;color:var(--text2);line-height:1.7;white-space:pre-wrap;word-break:break-word;flex:1}
+.gacts{display:flex;gap:4px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);flex-shrink:0}
+
+/* NEWS */
+.nbar{background:var(--bg3);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:11px;overflow:hidden}
+.ntag{background:var(--accent3);color:#fff;font-size:8px;font-weight:700;padding:2px 5px;border-radius:3px;letter-spacing:.07em;text-transform:uppercase;flex-shrink:0}
+.ntxt{color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.nrc{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:11px;cursor:pointer;transition:border-color .15s;margin-bottom:6px}
+.nrc:hover{border-color:var(--accent)}
+.nrc.seln{border-color:var(--accent2);background:rgba(78,205,196,.05)}
+.nfilter{display:flex;gap:8px;margin-bottom:10px;align-items:center;font-size:11px;color:var(--text2);flex-wrap:wrap}
+.nfpill{padding:4px 10px;border-radius:20px;border:1px solid var(--border);cursor:pointer;font-size:10px;transition:all .15s;background:var(--surface)}
+.nfpill.active{border-color:var(--accent2);background:rgba(78,205,196,.1);color:var(--accent2)}
+
+/* QUESTIONS */
+.qitem{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:9px}
+.qlbl{font-size:9px;color:var(--accent2);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+.qtxt{font-size:12px;color:var(--text2);margin-bottom:7px;line-height:1.5}
+.qopt{font-size:10px;color:var(--text3);margin-top:4px}
+
+/* LOADER */
+.lov{display:none;flex-direction:column;align-items:center;justify-content:center;padding:48px;gap:11px}
+.lov.vis{display:flex}
+.loader{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ltxt{font-size:12px;color:var(--text2)}
+
+/* TONE CHIPS */
+.tonegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px}
+.tonechip{border:1px solid var(--border);border-radius:5px;padding:6px 8px;cursor:pointer;font-size:10px;text-align:center;color:var(--text2);transition:all .15s}
+.tonechip.sel{border-color:var(--accent);background:rgba(108,99,255,.1);color:var(--accent)}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:10px 15px;font-size:12px;z-index:9998;display:none;max-width:280px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+
+/* API keys page */
+.mopt{display:flex;gap:10px;padding:11px 13px;border:1px solid var(--border);border-radius:var(--r);margin-bottom:7px;max-width:620px}
+
+@media(max-width:900px){.mgrid{grid-template-columns:repeat(2,1fr)}.pgrid,.pgrid3,.gengrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH ══ -->
+<div id="auth-screen">
+  <div class="ac">
+    <div class="alogo"><span class="adot"></span>PostCraft</div>
+    <div class="asub">LinkedIn Content Studio</div>
+    <div class="atabs">
+      <div class="atab active" onclick="switchAuth('login')">Iniciar sesión</div>
+      <div class="atab" onclick="switchAuth('register')">Registrarse</div>
+    </div>
+    <!-- LOGIN -->
+    <div class="aform active" id="af-login">
+      <div><div class="albl">Email</div><input class="ainp" id="li-e" type="email" placeholder="tu@email.com" autocomplete="email"></div>
+      <div><div class="albl">Contraseña</div><input class="ainp" id="li-p" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+      <div class="aerr" id="li-err"></div>
+      <button class="abtn" onclick="doLogin()">Entrar</button>
+      <div class="ahr"></div>
+      <div class="alink" onclick="switchAuth('recover')">Olvidé mi contraseña</div>
+    </div>
+    <!-- REGISTER -->
+    <div class="aform" id="af-register">
+      <div><div class="albl">Nombre</div><input class="ainp" id="re-n" type="text" placeholder="Tu nombre"></div>
+      <div><div class="albl">Email</div><input class="ainp" id="re-e" type="email" placeholder="tu@email.com" autocomplete="email"></div>
+      <div><div class="albl">Contraseña</div><input class="ainp" id="re-p" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+      <div><div class="albl">Confirmar contraseña</div><input class="ainp" id="re-p2" type="password" placeholder="Repetí la contraseña"></div>
+      <div class="aerr" id="re-err"></div>
+      <button class="abtn" onclick="doRegister()">Crear cuenta</button>
+    </div>
+    <!-- RECOVER -->
+    <div class="aform" id="af-recover">
+      <div style="font-size:12px;color:var(--text2);text-align:center">Ingresá tu email y se generará un código de recuperación.</div>
+      <div><div class="albl">Email</div><input class="ainp" id="rc-e" type="email" placeholder="tu@email.com"></div>
+      <div class="aerr" id="rc-err"></div>
+      <div class="aok" id="rc-ok"></div>
+      <button class="abtn" onclick="doRecover()">Generar código</button>
+      <div class="ahr"></div>
+      <div class="alink" onclick="switchAuth('reset')">Ya tengo un código →</div>
+      <div class="alink" onclick="switchAuth('login')">← Volver al login</div>
+    </div>
+    <!-- RESET -->
+    <div class="aform" id="af-reset">
+      <div><div class="albl">Email</div><input class="ainp" id="rs-e" type="email" placeholder="tu@email.com"></div>
+      <div><div class="albl">Código</div><input class="ainp" id="rs-c" type="text" placeholder="123456" maxlength="6" style="letter-spacing:.2em;font-size:17px;text-align:center"></div>
+      <div><div class="albl">Nueva contraseña</div><input class="ainp" id="rs-p" type="password" placeholder="Mínimo 6 caracteres"></div>
+      <div class="aerr" id="rs-err"></div>
+      <div class="aok" id="rs-ok"></div>
+      <button class="abtn" onclick="doReset()">Restablecer</button>
+      <div class="alink" onclick="switchAuth('login')">← Volver al login</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="logo-mark"><span class="logo-dot"></span>PostCraft</div>
+    <div class="logo-sub">LinkedIn Studio</div>
+  </div>
+  <div class="sb-user" onclick="showUserMenu()">
+    <div class="u-av" id="sb-av">?</div>
+    <div style="overflow:hidden;min-width:0">
+      <div class="u-nm" id="sb-nm">—</div>
+      <div class="u-em" id="sb-em">—</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-sec">
+      <div class="nav-lbl">Overview</div>
+      <div class="nav-item active" onclick="navigate('home',this)"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6.5L8 2l6 4.5V14a1 1 0 01-1 1H3a1 1 0 01-1-1V6.5z"/></svg>Inicio</div>
+      <div class="nav-item" onclick="navigate('dashboard',this)"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="8" width="3" height="6" rx="1"/><rect x="6.5" y="5" width="3" height="9" rx="1"/><rect x="11" y="2" width="3" height="12" rx="1"/></svg>Dashboard</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-lbl">Contenido</div>
+      <div class="nav-item" onclick="navigate('posts-flow',this)"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v6M5 8h6"/></svg>Nuevo Post<span class="nbadge">IA</span></div>
+      <div class="nav-item" onclick="navigate('my-posts',this)"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M5 6h6M5 9h4"/></svg>Mis Posts<span class="nbadge" id="sb-db" style="background:var(--amber);color:var(--bg);display:none">0</span></div>
+      <div class="nav-item" onclick="navigate('history',this)"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>Historial</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-lbl">Configuración</div>
+      <div class="nav-item" onclick="navigate('profiles',this)"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6"/></svg>Perfiles</div>
+      <div class="nav-item" onclick="navigate('api-settings',this)"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>API Keys</div>
+    </div>
+  </nav>
+  <div class="sb-bot">
+    <div class="api-stat" onclick="navigate('api-settings',null)">
+      <div class="api-dot" id="sb-api-dot"></div>
+      <div>
+        <div style="font-size:11px;color:var(--text2)" id="sb-mod-nm">Sin modelo</div>
+        <div style="font-size:9px;color:var(--text3)" id="sb-mod-sub">configurá tu API key</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tb-title" id="tb-title">Inicio</div>
+    <div class="tb-sep"></div>
+    <span style="font-size:10px;color:var(--text3)" id="tb-prof"></span>
+    <button class="btn btn-ghost btn-sm" onclick="navigate('posts-flow',null)">+ Nuevo Post</button>
+    <button class="btn btn-ghost btn-sm" onclick="doLogout()">Salir</button>
+  </div>
+
+  <div class="content">
+
+    <!-- HOME -->
+    <div id="page-home" class="page active">
+      <div style="margin-bottom:18px">
+        <div style="font-family:'Outfit',sans-serif;font-size:21px;font-weight:700" id="home-greet">Bienvenido 👋</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:4px" id="home-sub">Configurá tu API key y creá tu primer perfil para empezar.</div>
+      </div>
+      <!-- Ticker: pulled from NewsAPI on boot if key exists, otherwise static -->
+      <div class="nbar"><span class="ntag">Tendencias</span><span class="ntxt" id="n-ticker">Cargando...</span><span style="font-size:9px;color:var(--text3);flex-shrink:0" id="n-ticker-src"></span></div>
+      <div class="mgrid">
+        <div class="mcard"><div class="mlbl">Posts generados</div><div class="mval" id="hm-gen">0</div><div class="msub">total acumulado</div></div>
+        <div class="mcard"><div class="mlbl">Borradores</div><div class="mval" id="hm-dr">0</div><div class="msub">guardados</div></div>
+        <div class="mcard"><div class="mlbl">Perfil activo</div><div class="mval" style="font-size:13px;margin-top:4px" id="hm-prof">—</div><div class="msub" id="hm-profs">sin perfil</div></div>
+        <div class="mcard"><div class="mlbl">Modelo IA</div><div class="mval" style="font-size:12px;margin-top:4px" id="hm-mod">—</div><div class="msub" id="hm-mods">sin configurar</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px">
+        <div class="card">
+          <div class="c-hdr"><div class="c-ttl">Actividad reciente</div><button class="btn btn-ghost btn-sm" onclick="navigate('history',null)">Ver historial</button></div>
+          <div id="home-act"></div>
+        </div>
+        <div class="card">
+          <div class="c-hdr"><div class="c-ttl">Esta semana</div></div>
+          <div style="display:flex;align-items:flex-end;gap:4px;height:60px;margin-bottom:7px" id="week-chart"></div>
+          <div style="border-top:1px solid var(--border);padding-top:9px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px"><span>Objetivo</span><span style="color:var(--accent);font-weight:600" id="wk-prog">0/5</span></div>
+            <div style="background:var(--bg3);border-radius:4px;height:4px;overflow:hidden"><div id="wk-bar" style="background:var(--accent);width:0%;height:100%;border-radius:4px"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page">
+      <div class="mgrid">
+        <div class="mcard"><div class="mlbl">Posts generados</div><div class="mval" id="d-gen">0</div></div>
+        <div class="mcard"><div class="mlbl">En historial</div><div class="mval" id="d-hist">0</div></div>
+        <div class="mcard"><div class="mlbl">Borradores</div><div class="mval" id="d-dr">0</div></div>
+        <div class="mcard"><div class="mlbl">Perfiles</div><div class="mval" id="d-pr">0</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px">
+        <div class="card"><div class="c-hdr"><div class="c-ttl">Últimas generaciones</div></div><div id="d-recent"></div></div>
+        <div class="card"><div class="c-hdr"><div class="c-ttl">Por estilo</div></div><div id="d-styles"></div></div>
+      </div>
+    </div>
+
+    <!-- MY POSTS -->
+    <div id="page-my-posts" class="page">
+      <div class="posts-tabs">
+        <div class="ptab active" onclick="switchPTab(this,'drafts')">Borradores (<span id="tc-d">0</span>)</div>
+        <div class="ptab" onclick="switchPTab(this,'published')">Publicados (<span id="tc-p">0</span>)</div>
+      </div>
+      <div id="tab-drafts">
+        <div id="dg" class="pgrid"></div>
+        <div id="d-empty" style="text-align:center;padding:48px;color:var(--text3);display:none">
+          <div style="font-size:12px;margin-bottom:10px">No hay borradores guardados.</div>
+          <button class="btn btn-primary" onclick="navigate('posts-flow',null)">+ Crear post</button>
+        </div>
+      </div>
+      <div id="tab-published" style="display:none">
+        <div id="pub-g" class="pgrid"></div>
+        <div id="pub-empty" style="text-align:center;padding:48px;color:var(--text3);display:none"><div style="font-size:12px">No hay posts publicados.</div></div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="page-history" class="page">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <div style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:700">Historial de posts</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px">Todos los posts generados, guardados automáticamente</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="clearHistory()">Limpiar historial</button>
+      </div>
+      <!-- Filter bar -->
+      <div class="nfilter" style="margin-bottom:14px">
+        <span style="font-size:11px;color:var(--text3)">Filtrar:</span>
+        <div class="nfpill active" onclick="filterHist('all',this)">Todos</div>
+        <div class="nfpill" onclick="filterHist('Storytelling',this)">Storytelling</div>
+        <div class="nfpill" onclick="filterHist('Value Bomb',this)">Value Bomb</div>
+        <div class="nfpill" onclick="filterHist('Opinión',this)">Opinión</div>
+        <div class="nfpill" onclick="filterHist('Informativo',this)">Informativo</div>
+        <input class="finp" id="hist-search" placeholder="Buscar en historial..." style="width:180px;padding:4px 9px;font-size:11px" oninput="filterHist(null,null)">
+      </div>
+      <div id="hist-list"></div>
+      <div id="hist-empty" style="text-align:center;padding:48px;color:var(--text3);display:none">
+        <div style="font-size:36px;margin-bottom:10px">🕑</div>
+        <div style="font-size:13px;font-weight:500;margin-bottom:5px">El historial está vacío</div>
+        <div style="font-size:12px;margin-bottom:14px">Generá tu primer post para que aparezca aquí.</div>
+        <button class="btn btn-primary" onclick="navigate('posts-flow',null)">+ Crear post</button>
+      </div>
+    </div>
+
+    <!-- PROFILES -->
+    <div id="page-profiles" class="page">
+      <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:12px;color:var(--text2)">Cada perfil configura la voz, tono e industria con los que la IA genera tus posts. Máximo 3.</div>
+        <button class="btn btn-primary" onclick="openProfModal()">+ Nuevo perfil</button>
+      </div>
+      <div class="pgrid3" id="profiles-grid"></div>
+      <div id="profiles-empty" style="text-align:center;padding:56px;color:var(--text3);display:none">
+        <div style="font-size:36px;margin-bottom:10px">👤</div>
+        <div style="font-size:13px;font-weight:500;margin-bottom:5px">Sin perfiles</div>
+        <button class="btn btn-primary" onclick="openProfModal()">+ Crear perfil</button>
+      </div>
+    </div>
+
+    <!-- API SETTINGS -->
+    <div id="page-api-settings" class="page">
+      <div style="margin-bottom:16px;font-size:12px;color:var(--text2)">Cada proveedor tiene su propia API key y endpoint. Se usará el primero con clave configurada.</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="mopt"><div style="flex:1"><div style="display:flex;align-items:center;margin-bottom:5px"><b style="font-size:12px">Claude Sonnet 4</b><span style="font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;background:rgba(247,183,49,.15);color:var(--amber);margin-left:6px">Anthropic</span><div id="dot-claude" style="margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--text3)"></div></div><div style="font-size:10px;color:var(--text3);margin-bottom:6px">api.anthropic.com — mejor calidad narrativa</div><input class="finp" id="key-claude" type="password" placeholder="sk-ant-api03-..." autocomplete="off"></div></div>
+        <div class="mopt"><div style="flex:1"><div style="display:flex;align-items:center;margin-bottom:5px"><b style="font-size:12px">GPT-4o</b><span style="font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;background:rgba(247,183,49,.15);color:var(--amber);margin-left:6px">OpenAI</span><div id="dot-gpt4" style="margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--text3)"></div></div><div style="font-size:10px;color:var(--text3);margin-bottom:6px">api.openai.com — versatilidad general</div><input class="finp" id="key-gpt4" type="password" placeholder="sk-..." autocomplete="off"></div></div>
+        <div class="mopt"><div style="flex:1"><div style="display:flex;align-items:center;margin-bottom:5px"><b style="font-size:12px">Groq — Llama 3.3 70B</b><span style="font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;background:rgba(78,205,196,.15);color:var(--success);margin-left:6px">Free</span><div id="dot-groq" style="margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--text3)"></div></div><div style="font-size:10px;color:var(--text3);margin-bottom:6px">api.groq.com — velocidad máxima, sin costo</div><input class="finp" id="key-groq" type="password" placeholder="gsk_..." autocomplete="off"></div></div>
+        <div class="mopt"><div style="flex:1"><div style="display:flex;align-items:center;margin-bottom:5px"><b style="font-size:12px">Gemini 2.0 Flash</b><span style="font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;background:rgba(78,205,196,.15);color:var(--success);margin-left:6px">Free</span><div id="dot-gemini" style="margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--text3)"></div></div><div style="font-size:10px;color:var(--text3);margin-bottom:6px">generativelanguage.googleapis.com</div><input class="finp" id="key-gemini" type="password" placeholder="AIza..." autocomplete="off"></div></div>
+        <div class="mopt"><div style="flex:1"><div style="display:flex;align-items:center;margin-bottom:5px"><b style="font-size:12px">NewsAPI</b><span style="font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;background:rgba(108,99,255,.15);color:var(--accent);margin-left:6px">Opcional</span><div id="dot-newsapi" style="margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--text3)"></div></div><div style="font-size:10px;color:var(--text3);margin-bottom:6px">newsapi.org — noticias reales en tiempo real. Gratis hasta 100 req/día</div><input class="finp" id="key-newsapi" type="password" placeholder="Tu NewsAPI key..." autocomplete="off"></div></div>
+      </div>
+      <div style="margin-top:12px;padding:10px;background:var(--bg3);border-radius:8px;font-size:10px;color:var(--text3);max-width:620px;line-height:1.7">
+        Claves guardadas solo en este navegador (localStorage). Sin acceso externo.<br>
+        <strong style="color:var(--text2)">Modelo activo:</strong> <span id="active-mod-lbl">ninguno</span>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="saveAllKeys()">Guardar claves</button>
+    </div>
+
+    <!-- POSTS FLOW -->
+    <div id="page-posts-flow" class="page">
+      <div class="fsteps">
+        <div class="fstep active" id="fi-1"><div class="snum" id="fn-1">1</div><span>Fuente</span></div>
+        <div class="sconn" id="fc-1"></div>
+        <div class="fstep" id="fi-2"><div class="snum" id="fn-2">2</div><span>Noticias</span></div>
+        <div class="sconn" id="fc-2"></div>
+        <div class="fstep" id="fi-3"><div class="snum" id="fn-3">3</div><span>Personalizar</span></div>
+        <div class="sconn" id="fc-3"></div>
+        <div class="fstep" id="fi-4"><div class="snum" id="fn-4">4</div><span>Posts</span></div>
+      </div>
+
+      <!-- S1: TOPIC -->
+      <div id="fs-1">
+        <div style="margin-bottom:16px"><div style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;margin-bottom:3px">¿Sobre qué querés escribir?</div></div>
+        <div class="srcgrid">
+          <div class="srcc sel" id="src-mytopic" onclick="selSrc('mytopic')"><div class="srci">💡</div><div class="srcn">Mi idea</div><div class="srcd">Idea, historia o notas</div></div>
+          <div class="srcc" id="src-linkedin" onclick="selSrc('linkedin')"><div class="srci">🔗</div><div class="srcn">LinkedIn</div><div class="srcd">Inspirate en un post</div></div>
+          <div class="srcc" id="src-youtube" onclick="selSrc('youtube')"><div class="srci">▶</div><div class="srcn">YouTube</div><div class="srcd">Convertir video en post</div></div>
+        </div>
+        <div id="si-mytopic">
+          <div class="fgrp"><label class="flbl">Escribí tu tema, idea o historia</label><textarea id="topic-in" class="fta" style="min-height:100px" placeholder="ej: Implementé una solución de IA en RRHH que redujo el tiempo de screening en un 78%. Quiero compartirlo como caso de éxito mostrando los desafíos del proceso y los resultados concretos..."></textarea></div>
+          <div style="font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;margin-bottom:8px">Estilo del post</div>
+          <div class="styopts">
+            <div class="stypill sel" id="sty-storytelling" onclick="selStyle('storytelling')"><div class="styn">Storytelling</div><div class="styd">Historia personal</div></div>
+            <div class="stypill" id="sty-valuebomb" onclick="selStyle('valuebomb')"><div class="styn">Value Bomb</div><div class="styd">Aprendizajes clave</div></div>
+            <div class="stypill" id="sty-opinion" onclick="selStyle('opinion')"><div class="styn">Opinión fuerte</div><div class="styd">Punto de vista</div></div>
+            <div class="stypill" id="sty-informativo" onclick="selStyle('informativo')"><div class="styn">Informativo</div><div class="styd">Datos y tendencias</div></div>
+          </div>
+          <div style="font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;margin-bottom:8px">Extensión del post</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px">
+            <div class="stypill" id="len-short" onclick="selLen('short')">
+              <div class="styn">Corto</div>
+              <div class="styd">~100 palabras</div>
+            </div>
+            <div class="stypill sel" id="len-medium" onclick="selLen('medium')">
+              <div class="styn">Medio</div>
+              <div class="styd">~200 palabras</div>
+            </div>
+            <div class="stypill" id="len-long" onclick="selLen('long')">
+              <div class="styn">Largo</div>
+              <div class="styd">~350 palabras</div>
+            </div>
+            <div class="stypill" id="len-xlong" onclick="selLen('xlong')">
+              <div class="styn">Artículo</div>
+              <div class="styd">~600 palabras</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="fgrp"><label class="flbl">Perfil de voz</label><select id="fl-prof-sel" class="fsel"></select></div>
+            <div class="fgrp"><label class="flbl">Contexto adicional (opcional)</label><input id="extra-ctx" class="finp" placeholder="ej: empresa de RRHH, 200 empleados, Buenos Aires"></div>
+          </div>
+        </div>
+        <div id="si-linkedin" style="display:none"><div class="fgrp"><label class="flbl">URL del post de LinkedIn</label><input class="finp" placeholder="https://www.linkedin.com/posts/..."></div></div>
+        <div id="si-youtube" style="display:none"><div class="fgrp"><label class="flbl">URL del video de YouTube</label><input class="finp" placeholder="https://www.youtube.com/watch?v=..."></div></div>
+        <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn btn-primary" onclick="goStep(2)">Buscar noticias →</button></div>
+      </div>
+
+      <!-- S2: NEWS -->
+      <div id="fs-2" style="display:none">
+        <div style="margin-bottom:16px">
+          <div style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;margin-bottom:3px">Noticias actuales sobre tu tema</div>
+          <div style="font-size:11px;color:var(--text2)">Buscá noticias recientes para enriquecer tu post. Es opcional — podés saltear este paso.</div>
+        </div>
+        <div style="display:flex;gap:7px;margin-bottom:10px">
+          <input class="finp" id="news-q" placeholder="ej: IA en Recursos Humanos, Product Management 2025..." style="flex:1">
+          <button class="btn btn-primary" onclick="searchNews()">Buscar</button>
+          <button class="btn btn-ghost" onclick="goStep(3)">Saltar →</button>
+        </div>
+        <!-- Date filter -->
+        <div class="nfilter">
+          <span>Período:</span>
+          <div class="nfpill active" id="nf-day" onclick="setNewsPeriod('day',this)">Últimas 24h</div>
+          <div class="nfpill" id="nf-week" onclick="setNewsPeriod('week',this)">Última semana</div>
+          <div class="nfpill" id="nf-month" onclick="setNewsPeriod('month',this)">Último mes</div>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;margin-left:8px"><input type="checkbox" id="use-newsapi" checked> NewsAPI</label>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="use-rss" checked> Google News RSS</label>
+        </div>
+        <div id="news-loading" style="display:none;text-align:center;padding:24px;color:var(--text3)"><div class="loader" style="margin:0 auto 8px"></div><div style="font-size:11px">Buscando noticias recientes...</div></div>
+        <div id="news-res-list" style="max-height:340px;overflow-y:auto"></div>
+        <div id="news-sel-banner" style="display:none;background:rgba(78,205,196,.08);border:1px solid rgba(78,205,196,.2);border-radius:7px;padding:8px 12px;margin-top:9px;font-size:11px;color:var(--accent2)">✓ <span id="news-sel-count">0</span> noticia(s) seleccionada(s) · se incorporarán al post</div>
+        <div style="margin-top:14px;display:flex;justify-content:space-between">
+          <button class="btn btn-ghost" onclick="goStep(1)">← Volver</button>
+          <button class="btn btn-primary" onclick="goStep(3)">Personalizar →</button>
+        </div>
+      </div>
+
+      <!-- S3: QUESTIONS (topic-contextual) -->
+      <div id="fs-3" style="display:none">
+        <div style="margin-bottom:16px">
+          <div style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;margin-bottom:3px">Preguntas sobre tu tema</div>
+          <div style="font-size:11px;color:var(--text2)">Respondé las que puedas. Más contexto = mejor resultado. Todas son opcionales.</div>
+        </div>
+        <div id="q-container"></div>
+        <div style="margin-top:14px;display:flex;justify-content:space-between">
+          <button class="btn btn-ghost" onclick="goStep(2)">← Volver</button>
+          <button class="btn btn-primary" onclick="goStep(4)">Generar posts ✦</button>
+        </div>
+      </div>
+
+      <!-- S4: RESULTS -->
+      <div id="fs-4" style="display:none">
+        <div class="lov" id="gen-load"><div class="loader"></div><div class="ltxt" id="gen-load-msg">Generando tus posts...</div></div>
+        <div id="gen-res" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div><div style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;margin-bottom:2px">3 posts generados</div><div style="font-size:11px;color:var(--text2)">Hacé clic en un post para expandirlo y editarlo</div></div>
+            <button class="btn btn-ghost btn-sm" onclick="goStep(1)">← Nuevo topic</button>
+          </div>
+          <div class="gengrid" id="gen-grid"></div>
+          <!-- EDITOR: appears below grid when a post is selected -->
+          <div id="post-ed-area" style="display:none;margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:16px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px">
+              <div style="font-size:12px;font-weight:500">Editá tu post</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <button class="btn btn-ghost btn-sm" onclick="saveDraftEd()">💾 Guardar borrador</button>
+                <button class="btn btn-success btn-sm" onclick="pubFromEd()">✓ Marcar publicado</button>
+                <button class="btn btn-primary btn-sm" onclick="copyPost()">⎘ Copiar texto</button>
+              </div>
+            </div>
+            <textarea id="post-ed" class="fta" style="min-height:220px;font-size:12px;line-height:1.8;white-space:pre-wrap"></textarea>
+            <div style="display:flex;justify-content:space-between;margin-top:6px">
+              <div style="font-size:10px;color:var(--text3)" id="char-ct">0 / 3000 caracteres</div>
+              <div style="font-size:10px;color:var(--text3)" id="post-ed-saved"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /posts-flow -->
+
+  </div><!-- /content -->
+</main>
+
+<!-- PROFILE MODAL -->
+<div class="modal-ov" id="prof-modal">
+  <div class="modal">
+    <div class="mttl" id="pm-ttl">Nuevo perfil</div>
+    <div class="msub2">La IA usará toda esta información para adaptar el tono y estilo de tus posts</div>
+    <input type="hidden" id="pm-id">
+    <div class="fgrp"><label class="flbl">Nombre del perfil *</label><input class="finp" id="pm-name" placeholder="ej: Bruno — PM Senior, Halyard"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+      <div class="fgrp"><label class="flbl">Industria</label><input class="finp" id="pm-ind" placeholder="ej: SaaS, Fintech, RRHH"></div>
+      <div class="fgrp"><label class="flbl">Rol / Cargo</label><input class="finp" id="pm-role" placeholder="ej: Head of Product"></div>
+    </div>
+    <div class="fgrp"><label class="flbl">Descripción de voz y estilo</label><textarea class="fta" id="pm-voice" style="min-height:70px" placeholder="ej: Directo y reflexivo, primera persona, evito lenguaje corporativo, termino con preguntas..."></textarea></div>
+    <div class="fgrp"><label class="flbl">Audiencia objetivo</label><input class="finp" id="pm-aud" placeholder="ej: PMs, founders, directores de IT en LATAM"></div>
+    <div class="fgrp">
+      <label class="flbl">Tono (seleccioná los que apliquen)</label>
+      <div class="tonegrid">
+        <div class="tonechip" onclick="this.classList.toggle('sel')">Inspiracional</div>
+        <div class="tonechip" onclick="this.classList.toggle('sel')">Educativo</div>
+        <div class="tonechip" onclick="this.classList.toggle('sel')">Desafiante</div>
+        <div class="tonechip" onclick="this.classList.toggle('sel')">Empático</div>
+        <div class="tonechip" onclick="this.classList.toggle('sel')">Directo</div>
+        <div class="tonechip" onclick="this.classList.toggle('sel')">Analítico</div>
+      </div>
+    </div>
+    <div class="fgrp"><label class="flbl">Temas que dominás</label><input class="finp" id="pm-topics" placeholder="ej: Product Management, IA aplicada, datos, liderazgo"></div>
+    <div class="fgrp"><label class="flbl">Ejemplos de posts propios (pegá 1-3 posts que hayas publicado)</label><textarea class="fta" id="pm-examples" style="min-height:100px" placeholder="Pegá posts que ya publicaste — la IA aprenderá tu voz de estos ejemplos..."></textarea></div>
+    <div class="fgrp"><label class="flbl">Cosas a evitar</label><input class="finp" id="pm-avoid" placeholder="ej: no emojis en exceso, evitar lenguaje técnico, sin auto-promoción directa"></div>
+    <div id="pm-err" style="font-size:11px;color:var(--accent3);min-height:14px;margin-bottom:6px"></div>
+    <div style="display:flex;gap:6px;justify-content:flex-end;align-items:center">
+      <button id="pm-del" class="btn btn-danger btn-sm" onclick="deleteProfile()" style="display:none;margin-right:auto">Eliminar perfil</button>
+      <button class="btn btn-ghost" onclick="closeProfModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProfile()">Guardar perfil</button>
+    </div>
+  </div>
+</div>
+
+<!-- POST DETAIL MODAL -->
+<div class="modal-ov" id="hist-modal">
+  <div class="modal" style="width:640px">
+    <div class="mttl" id="hm-title">Post</div>
+    <div class="msub2" id="hm-meta"></div>
+    <textarea id="hm-body" class="fta" style="min-height:280px;font-size:12px;line-height:1.8;white-space:pre-wrap"></textarea>
+    <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="closeHistModal()">Cerrar</button>
+      <button class="btn btn-ghost btn-sm" onclick="copyHistPost()">⎘ Copiar</button>
+      <button class="btn btn-ghost btn-sm" onclick="saveHistAsDraft()">💾 Guardar borrador</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteHistPost()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// PROVIDERS — each with its own API
+// ══════════════════════════════════════════
+const PROV = {
+  claude: { name:'Claude Sonnet 4', call: async (p,k) => {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2800,messages:[{role:'user',content:p}]})});
+    const d = await r.json(); if(d.error) throw new Error(d.error.message); return d.content?.[0]?.text||'';
+  }},
+  gpt4: { name:'GPT-4o', call: async (p,k) => {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({model:'gpt-4o',max_tokens:2800,messages:[{role:'user',content:p}]})});
+    const d = await r.json(); if(d.error) throw new Error(d.error.message); return d.choices?.[0]?.message?.content||'';
+  }},
+  groq: { name:'Groq Llama 3.3', call: async (p,k) => {
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:2800,messages:[{role:'user',content:p}]})});
+    const d = await r.json(); if(d.error) throw new Error(JSON.stringify(d.error)); return d.choices?.[0]?.message?.content||'';
+  }},
+  gemini: { name:'Gemini 2.0 Flash', call: async (p,k) => {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${k}`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}]})});
+    const d = await r.json(); if(d.error) throw new Error(d.error.message); return d.candidates?.[0]?.content?.parts?.[0]?.text||'';
+  }}
+};
+
+const getKeys = () => ({claude:ls('pc_key_claude'),gpt4:ls('pc_key_gpt4'),groq:ls('pc_key_groq'),gemini:ls('pc_key_gemini'),newsapi:ls('pc_key_newsapi')});
+const getProv = () => { const k=getKeys(); for(const id of ['claude','gpt4','groq','gemini']) if(k[id]) return {id,key:k[id],...PROV[id]}; return null; };
+
+// ══════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════
+const ls  = (k,v) => { if(v===undefined) return localStorage.getItem(k)||''; localStorage.setItem(k,v); };
+const lsJ = (k,v) => { if(v===undefined){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}} localStorage.setItem(k,JSON.stringify(v)); };
+const rmls = k => localStorage.removeItem(k);
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+let CU = null;
+const getUsers = () => lsJ('pc_users') || {};
+const saveUsers = u => lsJ('pc_users', u);
+const hash = p => { let h=0; for(let c of p){h=(h<<5)-h+c.charCodeAt(0);h|=0;} return h.toString(36); };
+
+function switchAuth(t) {
+  document.querySelectorAll('.atab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.aform').forEach(x=>x.classList.remove('active'));
+  const tabs = document.querySelectorAll('.atab');
+  if(t==='login') tabs[0].classList.add('active');
+  else if(t==='register') tabs[1].classList.add('active');
+  document.getElementById('af-'+t)?.classList.add('active');
+  ['li-err','re-err','rc-err','rs-err'].forEach(id=>{ const e=document.getElementById(id); if(e){e.textContent='';} });
+  ['rc-ok','rs-ok'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=''; });
+}
+
+function doLogin() {
+  const email = document.getElementById('li-e').value.trim().toLowerCase();
+  const pass  = document.getElementById('li-p').value;
+  const err   = document.getElementById('li-err');
+  if(!email||!pass){err.textContent='Completá todos los campos.';return;}
+  const users = getUsers();
+  const u = users[email];
+  if(!u||u.pass!==hash(pass)){err.textContent='Email o contraseña incorrectos.';return;}
+  loginAs(u);
+}
+
+function doRegister() {
+  const name  = document.getElementById('re-n').value.trim();
+  const email = document.getElementById('re-e').value.trim().toLowerCase();
+  const pass  = document.getElementById('re-p').value;
+  const pass2 = document.getElementById('re-p2').value;
+  const err   = document.getElementById('re-err');
+  if(!name||!email||!pass){err.textContent='Completá todos los campos.';return;}
+  if(pass.length<6){err.textContent='La contraseña debe tener al menos 6 caracteres.';return;}
+  if(pass!==pass2){err.textContent='Las contraseñas no coinciden.';return;}
+  if(!/^[^@]+@[^@]+\.[^@]+$/.test(email)){err.textContent='Email inválido.';return;}
+  const users = getUsers();
+  if(users[email]){err.textContent='Este email ya está registrado.';return;}
+  const u = {email,name,pass:hash(pass),created:Date.now(),drafts:[],published:[],history:[],generated:0};
+  users[email]=u; saveUsers(users); loginAs(u);
+}
+
+function doRecover() {
+  const email = document.getElementById('rc-e').value.trim().toLowerCase();
+  const err = document.getElementById('rc-err'); const ok = document.getElementById('rc-ok');
+  if(!email){err.textContent='Ingresá tu email.';return;}
+  const users = getUsers();
+  if(!users[email]){err.textContent='No existe una cuenta con ese email.';return;}
+  const code = Math.floor(100000+Math.random()*900000).toString();
+  users[email].resetCode = code;
+  users[email].resetExpiry = Date.now()+600000;
+  saveUsers(users);
+  err.textContent='';
+  ok.textContent = `Código generado: ${code}  (en producción llegaría por email — copialo y usá "Ya tengo un código")`;
+  document.getElementById('rs-e').value = email;
+}
+
+function doReset() {
+  const email = document.getElementById('rs-e').value.trim().toLowerCase();
+  const code  = document.getElementById('rs-c').value.trim();
+  const pass  = document.getElementById('rs-p').value;
+  const err = document.getElementById('rs-err'); const ok = document.getElementById('rs-ok');
+  if(!email||!code||!pass){err.textContent='Completá todos los campos.';return;}
+  if(pass.length<6){err.textContent='Mínimo 6 caracteres.';return;}
+  const users = getUsers(); const u = users[email];
+  if(!u){err.textContent='Email no encontrado.';return;}
+  if(u.resetCode!==code){err.textContent='Código incorrecto.';return;}
+  if(Date.now()>u.resetExpiry){err.textContent='Código expirado. Solicitá uno nuevo.';return;}
+  u.pass=hash(pass); delete u.resetCode; delete u.resetExpiry;
+  users[email]=u; saveUsers(users);
+  err.textContent=''; ok.textContent='✓ Contraseña actualizada. Podés iniciar sesión.';
+  setTimeout(()=>switchAuth('login'),1600);
+}
+
+function loginAs(u) {
+  CU = u; ls('pc_session', u.email);
+  document.getElementById('auth-screen').classList.add('hidden');
+  document.getElementById('sb-av').textContent = u.name.charAt(0).toUpperCase();
+  document.getElementById('sb-nm').textContent = u.name;
+  document.getElementById('sb-em').textContent = u.email;
+  refreshAll();
+  loadTicker(); // load real news for ticker if NewsAPI key exists
+}
+
+function doLogout() { CU=null; rmls('pc_session'); document.getElementById('auth-screen').classList.remove('hidden'); switchAuth('login'); }
+function saveCU() { if(!CU)return; const u=getUsers(); u[CU.email]=CU; saveUsers(u); }
+function showUserMenu() { if(confirm('¿Cerrar sesión?')) doLogout(); }
+function tryAutoLogin() { const email=ls('pc_session'); if(!email)return; const u=getUsers(); if(u[email]) loginAs(u[email]); }
+
+// ══════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════
+const PAGE_T = {'home':'Inicio','dashboard':'Dashboard','my-posts':'Mis Posts','history':'Historial','profiles':'Perfiles','api-settings':'API Keys','posts-flow':'Nuevo Post'};
+function navigate(page, navEl) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  if(navEl) navEl.classList.add('active');
+  document.getElementById('tb-title').textContent = PAGE_T[page]||'';
+  if(page==='home')        refreshHome();
+  if(page==='dashboard')   refreshDash();
+  if(page==='my-posts')    renderPosts();
+  if(page==='history')     renderHistory();
+  if(page==='profiles')    renderProfiles();
+  if(page==='api-settings') loadApiPage();
+  if(page==='posts-flow')  initFlow();
+}
+
+// ══════════════════════════════════════════
+// LIVE TICKER — pulls from NewsAPI (reciente) or uses static fallback
+// fix #1: explains source, updates from real API when key is present
+// ══════════════════════════════════════════
+const STATIC_TICKS = [
+  'IA en RRHH: las empresas automatizan screening y onboarding',
+  'Product Management 2026: orquestar sistemas de IA es la nueva competencia clave',
+  'Fintech LATAM: adopción digital supera el 60% en mercados principales',
+  'Los PMs más demandados combinan product sense y comprensión de datos',
+  'Scaleups buscan "AI PM": el perfil más codiciado del mercado tech'
+];
+let tickerItems = [...STATIC_TICKS];
+let tickerIdx = 0;
+
+async function loadTicker() {
+  const key = getKeys().newsapi;
+  const el = document.getElementById('n-ticker');
+  const src = document.getElementById('n-ticker-src');
+  if(!key) {
+    // Static fallback — clearly labeled
+    if(src) src.textContent = '· tendencias editoriales';
+    el.textContent = tickerItems[0];
+    setInterval(()=>{ el.textContent = tickerItems[tickerIdx=(tickerIdx+1)%tickerItems.length]; }, 6000);
+    return;
+  }
+  try {
+    // Fetch from today backwards — last 24h
+    const from = new Date(Date.now()-86400000).toISOString().substring(0,10);
+    const r = await fetch(`https://newsapi.org/v2/everything?q=product+management+OR+inteligencia+artificial+OR+fintech&from=${from}&sortBy=publishedAt&language=es&pageSize=10&apiKey=${key}`);
+    const d = await r.json();
+    if(d.articles?.length) {
+      tickerItems = d.articles.map(a=>a.title).filter(Boolean);
+      if(src) src.textContent = '· NewsAPI · hoy';
+    } else {
+      if(src) src.textContent = '· tendencias editoriales';
+    }
+  } catch(e) {
+    if(src) src.textContent = '· tendencias editoriales';
+  }
+  if(el) el.textContent = tickerItems[0];
+  setInterval(()=>{ const t=document.getElementById('n-ticker'); if(t) t.textContent=tickerItems[tickerIdx=(tickerIdx+1)%tickerItems.length]; }, 6000);
+}
+
+// ══════════════════════════════════════════
+// REFRESH
+// ══════════════════════════════════════════
+function refreshAll() { refreshHome(); refreshSB(); updateTBProf(); }
+
+function refreshSB() {
+  const p = getProv();
+  document.getElementById('sb-api-dot').style.background = p ? 'var(--success)' : 'var(--accent3)';
+  document.getElementById('sb-mod-nm').textContent = p ? p.name : 'Sin modelo';
+  document.getElementById('sb-mod-sub').textContent = p ? 'conectado ✓' : 'configurá tu API key';
+  const dc = (CU?.drafts||[]).length;
+  const badge = document.getElementById('sb-db');
+  badge.textContent=dc; badge.style.display=dc>0?'inline':'none';
+}
+
+function updateTBProf() {
+  const pid = ls('pc_active_profile');
+  const pr = getProfs().find(p=>p.id===pid);
+  document.getElementById('tb-prof').textContent = pr ? 'Perfil: '+pr.name : '';
+}
+
+function refreshHome() {
+  if(!CU) return;
+  const h = new Date().getHours();
+  const g = h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
+  document.getElementById('home-greet').textContent = g+' '+CU.name.split(' ')[0]+' 👋';
+  document.getElementById('home-sub').textContent = (CU.generated||0)>0
+    ? `Llevás ${CU.generated} posts generados en total.`
+    : 'Creá tu primer post o configurá tu API key para empezar.';
+  document.getElementById('hm-gen').textContent = CU.generated||0;
+  document.getElementById('hm-dr').textContent = (CU.drafts||[]).length;
+  const pid = ls('pc_active_profile');
+  const pr = getProfs().find(p=>p.id===pid);
+  document.getElementById('hm-prof').textContent = pr ? pr.name : '—';
+  document.getElementById('hm-profs').textContent = pr ? pr.industry||'activo' : 'sin perfil activo';
+  const prov = getProv();
+  document.getElementById('hm-mod').textContent = prov ? prov.name : '—';
+  document.getElementById('hm-mods').textContent = prov ? 'conectado' : 'sin configurar';
+  // activity
+  const act = document.getElementById('home-act');
+  const hist = CU.history||[];
+  if(!hist.length) {
+    act.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text3)"><div style="font-size:12px;margin-bottom:9px">Sin actividad aún.</div><button class="btn btn-primary btn-sm" onclick="navigate(\'posts-flow\',null)">+ Crear post</button></div>';
+  } else {
+    act.innerHTML = hist.slice(-5).reverse().map(p=>`
+      <div style="display:flex;align-items:flex-start;gap:7px;padding:8px 0;border-bottom:1px solid var(--border)">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--amber);flex-shrink:0;margin-top:4px"></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.hook}</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">${p.time} · ${p.style}</div>
+        </div>
+      </div>`).join('');
+  }
+  // week chart
+  const wc = Math.min(CU.generated||0, 5);
+  document.getElementById('wk-prog').textContent = wc+'/5';
+  document.getElementById('wk-bar').style.width = (wc/5*100)+'%';
+  buildWeekChart();
+  refreshSB();
+}
+
+function buildWeekChart() {
+  // Build chart from history dates
+  const hist = CU?.history || [];
+  const days = ['L','M','X','J','V','S','D'];
+  const today = new Date().getDay(); // 0=Sun
+  const counts = new Array(7).fill(0);
+  const now_ = Date.now();
+  hist.forEach(p => {
+    const d = new Date(p.ts||now_);
+    const diff = Math.floor((now_ - d.getTime()) / 86400000);
+    if(diff < 7) { const idx = (d.getDay()+6)%7; counts[idx]++; }
+  });
+  const max = Math.max(...counts, 1);
+  const chart = document.getElementById('week-chart');
+  if(!chart) return;
+  chart.innerHTML = days.map((d,i)=>`
+    <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+      <div style="flex:1;width:100%;display:flex;align-items:flex-end">
+        <div style="width:100%;height:${Math.max(counts[i]/max*100,4)}%;border-radius:3px 3px 0 0;background:${i===(new Date().getDay()+6)%7?'var(--accent)':'rgba(108,99,255,.25)'}"></div>
+      </div>
+      <div style="font-size:9px;color:var(--text3);margin-top:3px">${d}</div>
+    </div>`).join('');
+}
+
+function refreshDash() {
+  if(!CU) return;
+  const hist = CU.history||[];
+  document.getElementById('d-gen').textContent = CU.generated||0;
+  document.getElementById('d-hist').textContent = hist.length;
+  document.getElementById('d-dr').textContent = (CU.drafts||[]).length;
+  document.getElementById('d-pr').textContent = getProfs().length;
+  const re = document.getElementById('d-recent');
+  if(!hist.length) {
+    re.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text3);font-size:11px">Sin posts aún.</div>';
+  } else {
+    re.innerHTML = hist.slice(-5).reverse().map((p,i)=>`
+      <div style="display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid var(--border)">
+        <div style="font-size:10px;color:var(--text3);width:18px">0${i+1}</div>
+        <div style="flex:1;font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.hook}</div>
+        <div style="font-size:10px;color:var(--text3)">${p.style}</div>
+      </div>`).join('');
+  }
+  const counts = {};
+  hist.forEach(p=>{counts[p.style]=(counts[p.style]||0)+1;});
+  const colors = {Storytelling:'var(--amber)','Value Bomb':'var(--accent)',Opinión:'var(--accent3)',Informativo:'var(--accent2)'};
+  document.getElementById('d-styles').innerHTML = Object.keys(counts).length
+    ? Object.entries(counts).map(([s,n])=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px"><span style="color:${colors[s]||'var(--text)'}">${s}</span><span style="font-weight:600">${n}</span></div>`).join('')
+    : '<div style="text-align:center;padding:18px;color:var(--text3);font-size:11px">Sin datos aún.</div>';
+}
+
+// ══════════════════════════════════════════
+// MY POSTS
+// ══════════════════════════════════════════
+function renderPosts() {
+  if(!CU) return;
+  const dr = CU.drafts||[]; const pub = CU.published||[];
+  document.getElementById('tc-d').textContent = dr.length;
+  document.getElementById('tc-p').textContent = pub.length;
+  const dg = document.getElementById('dg'); const de = document.getElementById('d-empty');
+  if(!dr.length){dg.innerHTML='';de.style.display='block';}
+  else {
+    de.style.display='none';
+    dg.innerHTML = dr.map((d,i)=>`
+      <div class="pcard">
+        <div class="pcst st-draft">● Borrador</div>
+        <div class="pctxt">${d.body.substring(0,300)}</div>
+        <div class="pcmeta"><span>${d.time}</span><span class="pcsty">${d.style}</span></div>
+        <div style="display:flex;gap:4px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="openDraftEd(${i})">Editar</button>
+          <button class="btn btn-success btn-sm" onclick="pubDraft(${i})">Publicar</button>
+          <button class="btn btn-danger btn-sm" onclick="delDraft(${i})">Eliminar</button>
+        </div>
+      </div>`).join('');
+  }
+  const pg = document.getElementById('pub-g'); const pe = document.getElementById('pub-empty');
+  if(!pub.length){pg.innerHTML='';pe.style.display='block';}
+  else {
+    pe.style.display='none';
+    pg.innerHTML = pub.map((p,i)=>`
+      <div class="pcard">
+        <div class="pcst st-pub">✓ Publicado</div>
+        <div class="pctxt">${p.body.substring(0,300)}</div>
+        <div class="pcmeta"><span>${p.time}</span><span class="pcsty">${p.style}</span></div>
+      </div>`).join('');
+  }
+}
+
+function switchPTab(tab,type) {
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active')); tab.classList.add('active');
+  document.getElementById('tab-drafts').style.display = type==='drafts'?'block':'none';
+  document.getElementById('tab-published').style.display = type==='published'?'block':'none';
+}
+
+function openDraftEd(i) {
+  // navigate to flow and pre-fill editor
+  navigate('posts-flow', null);
+  setTimeout(()=>{
+    goStep(4, true);
+    document.getElementById('gen-load').classList.remove('vis');
+    document.getElementById('gen-res').style.display='block';
+    document.getElementById('gen-grid').innerHTML='<div style="color:var(--text3);font-size:12px;padding:14px;grid-column:span 3">Editando borrador guardado.</div>';
+    document.getElementById('post-ed-area').style.display='block';
+    document.getElementById('post-ed').value = CU.drafts[i].body;
+    updCharCt();
+    window._editingDraftIdx = i;
+  }, 80);
+}
+
+function delDraft(i) {
+  if(!confirm('¿Eliminar este borrador?'))return;
+  CU.drafts.splice(i,1); saveCU(); renderPosts(); refreshAll(); toast('Borrador eliminado');
+}
+
+function pubDraft(i) {
+  CU.published = CU.published||[];
+  CU.published.push(CU.drafts[i]);
+  CU.drafts.splice(i,1);
+  saveCU(); renderPosts(); refreshAll(); toast('✓ Marcado como publicado');
+}
+
+// ══════════════════════════════════════════
+// HISTORY — fix #6
+// ══════════════════════════════════════════
+let _histFilter = 'all';
+let _histOpenIdx = -1;
+
+function renderHistory() {
+  if(!CU) return;
+  const hist = CU.history||[];
+  const search = (document.getElementById('hist-search')?.value||'').toLowerCase();
+  let items = hist.slice().reverse();
+  if(_histFilter!=='all') items = items.filter(p=>p.style===_histFilter);
+  if(search) items = items.filter(p=>p.body.toLowerCase().includes(search)||p.hook.toLowerCase().includes(search));
+
+  const el = document.getElementById('hist-list');
+  const empty = document.getElementById('hist-empty');
+  if(!items.length){el.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  const colors = {Storytelling:'var(--amber)','Value Bomb':'var(--accent)',Opinión:'var(--accent3)',Informativo:'var(--accent2)'};
+  el.innerHTML = items.map((p,i)=>`
+    <div class="hist-item" onclick="openHistModal(${hist.length-1-i})">
+      <div class="hist-dot" style="background:${colors[p.style]||'var(--text3)'}"></div>
+      <div style="flex:1;min-width:0">
+        <div class="hist-body">${p.body.substring(0,220)}${p.body.length>220?'...':''}</div>
+        <div class="hist-meta">${p.time} · ${p.style} · ${p.provider||'IA'}</div>
+        <div class="hist-actions">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openHistModal(${hist.length-1-i})">Ver completo</button>
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();saveHistDraftById(${hist.length-1-i})">💾 Borrador</button>
+          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();copyHistById(${hist.length-1-i})">⎘ Copiar</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterHist(style, el) {
+  if(style!==null) {
+    _histFilter = style;
+    document.querySelectorAll('.nfpill').forEach(p=>p.classList.remove('active'));
+    if(el) el.classList.add('active');
+  }
+  renderHistory();
+}
+
+function clearHistory() {
+  if(!confirm('¿Limpiar todo el historial? Esta acción no se puede deshacer.'))return;
+  CU.history=[]; saveCU(); renderHistory(); refreshAll(); toast('Historial limpiado');
+}
+
+function openHistModal(idx) {
+  _histOpenIdx = idx;
+  const p = (CU.history||[])[idx]; if(!p) return;
+  document.getElementById('hm-title').textContent = p.style;
+  document.getElementById('hm-meta').textContent = p.time + ' · ' + (p.provider||'IA');
+  document.getElementById('hm-body').value = p.body;
+  document.getElementById('hist-modal').classList.add('open');
+}
+function closeHistModal() { document.getElementById('hist-modal').classList.remove('open'); }
+function copyHistPost() { const b=document.getElementById('hm-body').value; navigator.clipboard.writeText(b).then(()=>toast('Copiado ✓')).catch(()=>{}); }
+function saveHistAsDraft() {
+  const b = document.getElementById('hm-body').value.trim();
+  const p = (CU.history||[])[_histOpenIdx]||{};
+  CU.drafts=CU.drafts||[];
+  CU.drafts.push({body:b,style:p.style||'Manual',hook:b.substring(0,80),time:nowStr()});
+  saveCU(); renderPosts(); refreshAll(); closeHistModal(); toast('Borrador guardado ✓');
+}
+function deleteHistPost() {
+  if(!confirm('¿Eliminar este post del historial?'))return;
+  (CU.history||[]).splice(_histOpenIdx,1);
+  saveCU(); closeHistModal(); renderHistory(); refreshAll(); toast('Eliminado del historial');
+}
+function saveHistDraftById(idx) {
+  const p = (CU.history||[])[idx]; if(!p)return;
+  CU.drafts=CU.drafts||[];
+  CU.drafts.push({body:p.body,style:p.style,hook:p.hook,time:nowStr()});
+  saveCU(); refreshAll(); toast('Borrador guardado ✓');
+}
+function copyHistById(idx) {
+  const p = (CU.history||[])[idx]; if(!p)return;
+  navigator.clipboard.writeText(p.body).then(()=>toast('Copiado ✓')).catch(()=>{});
+}
+
+// ══════════════════════════════════════════
+// PROFILES
+// ══════════════════════════════════════════
+const getProfs = () => lsJ('pc_profs_'+(CU?.email||'')) || [];
+const saveProfs = p => lsJ('pc_profs_'+(CU?.email||''), p);
+const EMOJIS = ['👤','💼','🎯','🚀','💡','⚡'];
+const COLORS  = ['rgba(108,99,255,.15)','rgba(78,205,196,.15)','rgba(247,183,49,.15)','rgba(255,107,107,.15)'];
+
+function renderProfiles() {
+  const profs = getProfs();
+  const grid = document.getElementById('profiles-grid');
+  const empty = document.getElementById('profiles-empty');
+  const aid = ls('pc_active_profile');
+  if(!profs.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML = profs.map((p,idx)=>`
+    <div class="profcard ${p.id===aid?'pa':''}" onclick="setActivProf('${p.id}')">
+      ${p.id===aid?'<div class="pabadge">Activo</div>':''}
+      <div class="profav" style="background:${COLORS[idx%4]}">${EMOJIS[idx%6]}</div>
+      <div class="profnm">${p.name}</div>
+      <div class="profind">${p.role||''} ${p.industry?'· '+p.industry:''}</div>
+      <div class="proftags">${(p.tones||[]).map(t=>'<span class="proftag">'+t+'</span>').join('')}</div>
+      <div style="display:flex;gap:5px;margin-top:9px">
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openProfModal('${p.id}')">Editar</button>
+        ${p.id===aid?'<span style="font-size:10px;color:var(--success);display:flex;align-items:center;margin-left:auto">✓ En uso</span>':'<button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="event.stopPropagation();setActivProf(\''+p.id+'\')">Usar</button>'}
+      </div>
+    </div>`).join('') +
+    (profs.length<3 ? '<div class="addpcard" onclick="openProfModal()"><div style="font-size:24px">+</div><div style="font-size:12px;font-weight:500">Nuevo perfil</div></div>' : '');
+}
+
+function setActivProf(id) { ls('pc_active_profile',id); renderProfiles(); updateTBProf(); refreshHome(); toast('Perfil activado'); }
+
+function openProfModal(id) {
+  document.getElementById('prof-modal').classList.add('open');
+  document.getElementById('pm-err').textContent='';
+  document.querySelectorAll('.tonechip').forEach(c=>c.classList.remove('sel'));
+  if(id) {
+    const p = getProfs().find(x=>x.id===id); if(!p)return;
+    document.getElementById('pm-ttl').textContent='Editar perfil';
+    document.getElementById('pm-id').value=p.id;
+    ['pm-name','pm-ind','pm-role','pm-voice','pm-aud','pm-topics','pm-examples','pm-avoid'].forEach(k=>{
+      document.getElementById(k).value = p[k.replace('pm-','')]||'';
+    });
+    // fix: map field names
+    document.getElementById('pm-ind').value = p.industry||'';
+    document.getElementById('pm-role').value = p.role||'';
+    document.getElementById('pm-voice').value = p.voice||'';
+    document.getElementById('pm-aud').value = p.audience||'';
+    document.getElementById('pm-name').value = p.name||'';
+    document.getElementById('pm-topics').value = p.topics||'';
+    document.getElementById('pm-examples').value = p.examples||'';
+    document.getElementById('pm-avoid').value = p.avoid||'';
+    (p.tones||[]).forEach(t=>{document.querySelectorAll('.tonechip').forEach(c=>{if(c.textContent===t)c.classList.add('sel');});});
+    document.getElementById('pm-del').style.display='inline-flex';
+  } else {
+    document.getElementById('pm-ttl').textContent='Nuevo perfil';
+    document.getElementById('pm-id').value='';
+    ['pm-name','pm-ind','pm-role','pm-voice','pm-aud','pm-topics','pm-examples','pm-avoid'].forEach(k=>document.getElementById(k).value='');
+    document.getElementById('pm-del').style.display='none';
+  }
+}
+function closeProfModal() { document.getElementById('prof-modal').classList.remove('open'); }
+function saveProfile() {
+  const name = document.getElementById('pm-name').value.trim();
+  if(!name){document.getElementById('pm-err').textContent='El nombre es obligatorio.';return;}
+  const profs = getProfs(); const eid = document.getElementById('pm-id').value;
+  const tones = [...document.querySelectorAll('.tonechip.sel')].map(c=>c.textContent);
+  const data = {name, industry:document.getElementById('pm-ind').value.trim(), role:document.getElementById('pm-role').value.trim(), voice:document.getElementById('pm-voice').value.trim(), audience:document.getElementById('pm-aud').value.trim(), topics:document.getElementById('pm-topics').value.trim(), examples:document.getElementById('pm-examples').value.trim(), avoid:document.getElementById('pm-avoid').value.trim(), tones};
+  if(eid) { const idx=profs.findIndex(p=>p.id===eid); if(idx>-1) profs[idx]={...profs[idx],...data}; }
+  else { const id='pr_'+Date.now(); profs.push({id,...data}); if(profs.length===1) ls('pc_active_profile',id); }
+  saveProfs(profs); closeProfModal(); renderProfiles(); updateTBProf(); refreshHome(); toast('Perfil guardado ✓');
+}
+function deleteProfile() {
+  const id = document.getElementById('pm-id').value;
+  if(!confirm('¿Eliminar este perfil?'))return;
+  saveProfs(getProfs().filter(p=>p.id!==id));
+  if(ls('pc_active_profile')===id) rmls('pc_active_profile');
+  closeProfModal(); renderProfiles(); refreshAll(); toast('Perfil eliminado');
+}
+
+// ══════════════════════════════════════════
+// API SETTINGS
+// ══════════════════════════════════════════
+function loadApiPage() {
+  const k = getKeys();
+  ['claude','gpt4','groq','gemini','newsapi'].forEach(id=>{
+    const inp=document.getElementById('key-'+id);
+    if(inp){inp.value=k[id]||''; updDot(id,!!k[id]);}
+  });
+  const names={claude:'Claude Sonnet 4',gpt4:'GPT-4o',groq:'Groq Llama 3.3',gemini:'Gemini 2.0 Flash'};
+  const active=['claude','gpt4','groq','gemini'].find(id=>k[id]);
+  const lbl=document.getElementById('active-mod-lbl');
+  if(lbl) lbl.textContent=active?names[active]:'ninguno configurado';
+}
+function updDot(id,on){const d=document.getElementById('dot-'+id);if(d)d.style.background=on?'var(--success)':'var(--text3)';}
+['claude','gpt4','groq','gemini','newsapi'].forEach(id=>{
+  const inp=document.getElementById('key-'+id);
+  if(inp) inp.addEventListener('input',()=>updDot(id,inp.value.trim().length>0));
+});
+function saveAllKeys() {
+  ['claude','gpt4','groq','gemini','newsapi'].forEach(id=>{
+    const v=(document.getElementById('key-'+id)?.value||'').trim();
+    if(v) ls('pc_key_'+id,v); else rmls('pc_key_'+id);
+  });
+  refreshAll(); toast('Claves guardadas ✓');
+}
+
+// ══════════════════════════════════════════
+// FLOW
+// ══════════════════════════════════════════
+let selSrc_='mytopic', selStyle_='storytelling', selLen_='medium', selNews_=[], newsPeriod_='day';
+
+function initFlow() {
+  goStep(1, true);
+  selSrc_='mytopic'; selStyle_='storytelling'; selLen_='medium'; selNews_=[];
+  document.getElementById('news-res-list').innerHTML='';
+  document.getElementById('news-sel-banner').style.display='none';
+  document.getElementById('post-ed-area').style.display='none';
+  window._editingDraftIdx=-1;
+  // populate profile selector
+  const profs=getProfs(); const aid=ls('pc_active_profile');
+  const sel=document.getElementById('fl-prof-sel');
+  sel.innerHTML='<option value="">Sin perfil (genérico)</option>'+profs.map(p=>`<option value="${p.id}" ${p.id===aid?'selected':''}>${p.name}</option>`).join('');
+}
+
+function selSrc(s) {
+  selSrc_=s;
+  document.querySelectorAll('.srcc').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('src-'+s).classList.add('sel');
+  ['mytopic','linkedin','youtube'].forEach(x=>document.getElementById('si-'+x).style.display=x===s?'block':'none');
+}
+
+function selStyle(s) {
+  selStyle_=s;
+  document.querySelectorAll('.stypill[id^="sty-"]').forEach(p=>p.classList.remove('sel'));
+  document.getElementById('sty-'+s).classList.add('sel');
+}
+
+function selLen(l) {
+  selLen_=l;
+  document.querySelectorAll('.stypill[id^="len-"]').forEach(p=>p.classList.remove('sel'));
+  document.getElementById('len-'+l).classList.add('sel');
+}
+
+function setNewsPeriod(p, el) {
+  newsPeriod_=p;
+  document.querySelectorAll('#fs-2 .nfpill').forEach(x=>x.classList.remove('active'));
+  if(el) el.classList.add('active');
+}
+
+function goStep(n, init) {
+  if(!init) {
+    const prov=getProv();
+    if(!prov&&n>1){alert('Configurá al menos una API key en "API Keys".');navigate('api-settings',null);return;}
+    if(n===2) {
+      const t=document.getElementById('topic-in').value.trim();
+      if(!t&&selSrc_==='mytopic'){document.getElementById('topic-in').style.borderColor='var(--accent3)';document.getElementById('topic-in').focus();return;}
+      document.getElementById('topic-in').style.borderColor='';
+      // pre-fill news query with topic keywords
+      const topic=document.getElementById('topic-in').value.trim();
+      document.getElementById('news-q').value=topic.split(' ').slice(0,6).join(' ');
+    }
+    if(n===3) buildQs();   // fix #3: topic-contextual questions
+    if(n===4) runGen();    // fix #4: robust generation
+  }
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('fs-'+i).style.display=i===n?'block':'none';
+    const fi=document.getElementById('fi-'+i); const fn=document.getElementById('fn-'+i);
+    fi.className='fstep';
+    if(i<n){fi.classList.add('done');fn.textContent='✓';}
+    else if(i===n){fi.classList.add('active');fn.textContent=i;}
+    else{fn.textContent=i;}
+    if(i<4) document.getElementById('fc-'+i).className='sconn'+(i<n?' done':'');
+  });
+  if(n===4){document.getElementById('gen-load').classList.add('vis');document.getElementById('gen-res').style.display='none';}
+}
+
+// ══════════════════════════════════════════
+// NEWS — fix #2: date filtering, recent results
+// ══════════════════════════════════════════
+async function searchNews() {
+  const q = document.getElementById('news-q').value.trim(); if(!q)return;
+  const useNA = document.getElementById('use-newsapi').checked;
+  const useRSS = document.getElementById('use-rss').checked;
+  const naKey = getKeys().newsapi;
+
+  document.getElementById('news-loading').style.display='block';
+  document.getElementById('news-res-list').innerHTML='';
+  selNews_=[]; updNewsBanner();
+
+  // Calculate date range
+  const now_ = new Date();
+  const fromDate = new Date(now_);
+  if(newsPeriod_==='day') fromDate.setDate(fromDate.getDate()-1);
+  else if(newsPeriod_==='week') fromDate.setDate(fromDate.getDate()-7);
+  else fromDate.setMonth(fromDate.getMonth()-1);
+  const fromStr = fromDate.toISOString().substring(0,10);
+  const toStr   = now_.toISOString().substring(0,10);
+
+  let res = [];
+
+  // NewsAPI with date filter
+  if(useNA && naKey) {
+    try {
+      const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(q)}&from=${fromStr}&to=${toStr}&sortBy=publishedAt&language=es&pageSize=6&apiKey=${naKey}`;
+      const r = await fetch(url);
+      const d = await r.json();
+      if(d.articles?.length) {
+        res = res.concat(d.articles.map(a=>({
+          title:a.title, description:a.description||'', url:a.url,
+          source:a.source?.name||'NewsAPI',
+          date:a.publishedAt?.substring(0,10)||''
+        })));
+      } else if(d.message) {
+        console.warn('NewsAPI:', d.message);
+      }
+    } catch(e){ console.warn('NewsAPI error:', e); }
+  }
+
+  // Google News RSS — always recent
+  if(useRSS) {
+    try {
+      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=es&gl=AR&ceid=AR:es`;
+      const proxy  = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}&count=6`;
+      const r = await fetch(proxy);
+      const d = await r.json();
+      if(d.items?.length) {
+        res = res.concat(d.items.map(i=>({
+          title: i.title.replace(/<[^>]*>/g,''),
+          description: (i.description||'').replace(/<[^>]*>/g,'').substring(0,200),
+          url: i.link, source:'Google News',
+          date: (i.pubDate||'').substring(0,10)
+        })));
+      }
+    } catch(e){ console.warn('RSS error:', e); }
+  }
+
+  // Sort all results by date desc
+  res.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+
+  // AI fallback if nothing found
+  if(!res.length) {
+    const prov = getProv();
+    if(prov) {
+      try {
+        const raw = await prov.call(
+          `Generá 5 noticias o tendencias MUY RECIENTES (últimos 7 días) sobre: "${q}". Respondé SOLO con JSON:\n{"news":[{"title":"título","description":"descripción de 1-2 oraciones","source":"tipo de fuente","date":"${toStr}"}]}`,
+          prov.key
+        );
+        const m = raw.replace(/```json|```/g,'').trim().match(/\{[\s\S]*\}/);
+        const p = JSON.parse(m?m[0]:'{}');
+        if(p.news) res = p.news.map(n=>({...n,url:null}));
+      } catch(e){ console.warn('AI news fallback:', e); }
+    }
+  }
+
+  document.getElementById('news-loading').style.display='none';
+  if(!res.length) {
+    document.getElementById('news-res-list').innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:12px">No se encontraron noticias recientes.<br>Probá con otro término o con el período "Último mes".</div>';
+    return;
+  }
+
+  window._newsRes = res;
+  document.getElementById('news-res-list').innerHTML = res.slice(0,8).map((n,i)=>`
+    <div class="nrc" id="nrc-${i}" onclick="togNews(${i})">
+      <div style="display:flex;align-items:flex-start;gap:8px">
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:500;margin-bottom:2px;line-height:1.4">${n.title}</div>
+          <div style="font-size:10px;color:var(--text2);margin-bottom:4px;line-height:1.5">${n.description.substring(0,160)}</div>
+          <div style="display:flex;gap:8px;font-size:10px;color:var(--text3);align-items:center">
+            <span style="font-weight:500">${n.source}</span>
+            ${n.date?`<span>${n.date}</span>`:''}
+            ${n.url?`<a href="${n.url}" target="_blank" style="color:var(--accent2)" onclick="event.stopPropagation()">Ver artículo →</a>`:''}
+          </div>
+        </div>
+        <div id="nck-${i}" style="width:15px;height:15px;border-radius:50%;border:1px solid var(--border2);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:9px"></div>
+      </div>
+    </div>`).join('');
+}
+
+function togNews(i) {
+  const n=window._newsRes?.[i]; if(!n)return;
+  const card=document.getElementById('nrc-'+i); const ck=document.getElementById('nck-'+i);
+  const idx=selNews_.findIndex(x=>x.title===n.title);
+  if(idx>-1){selNews_.splice(idx,1);card.classList.remove('seln');ck.textContent='';ck.style.background='';}
+  else{selNews_.push(n);card.classList.add('seln');ck.textContent='✓';ck.style.background='var(--accent2)';ck.style.color='var(--bg)';}
+  updNewsBanner();
+}
+function updNewsBanner(){
+  const b=document.getElementById('news-sel-banner');
+  if(selNews_.length){b.style.display='block';document.getElementById('news-sel-count').textContent=selNews_.length;}
+  else b.style.display='none';
+}
+
+// ══════════════════════════════════════════
+// QUESTIONS — fix #3: topic-contextual via AI
+// ══════════════════════════════════════════
+async function buildQs() {
+  const topic = document.getElementById('topic-in').value.trim();
+  const styleLabel = {storytelling:'Storytelling',valuebomb:'Value Bomb',opinion:'Opinión',informativo:'Informativo'}[selStyle_]||'Storytelling';
+  const container = document.getElementById('q-container');
+
+  // Show placeholder while generating
+  container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3)"><div class="loader" style="margin:0 auto 8px"></div><div style="font-size:11px">Generando preguntas sobre tu tema...</div></div>';
+
+  const prov = getProv();
+  if(!prov) {
+    // fallback to generic
+    container.innerHTML = genericQs(topic, styleLabel);
+    return;
+  }
+
+  try {
+    const raw = await prov.call(
+      `Sos un coach de contenido para LinkedIn. Un PM quiere escribir un post estilo "${styleLabel}" sobre este tema: "${topic}".
+
+Generá 4 preguntas ESPECÍFICAS y CONCRETAS que le permitan enriquecer el post con detalles reales. Las preguntas deben referirse directamente a su tema.
+
+Respondé SOLO con JSON válido:
+{"questions":[{"label":"Etiqueta corta","question":"Pregunta concreta sobre el tema"}]}`,
+      prov.key
+    );
+    const m = raw.replace(/```json|```/g,'').trim().match(/\{[\s\S]*\}/);
+    const parsed = JSON.parse(m?m[0]:'{}');
+    if(parsed.questions?.length) {
+      container.innerHTML = parsed.questions.map((q,i)=>`
+        <div class="qitem">
+          <div class="qlbl">${q.label}</div>
+          <div class="qtxt">${q.question}</div>
+          <textarea class="fta" id="qa-${i}" placeholder="Tu respuesta (opcional)..." style="min-height:58px;font-size:11px"></textarea>
+          <div class="qopt">Opcional — la IA completará con su criterio si lo dejás en blanco.</div>
+        </div>`).join('');
+    } else {
+      container.innerHTML = genericQs(topic, styleLabel);
+    }
+  } catch(e) {
+    container.innerHTML = genericQs(topic, styleLabel);
+  }
+}
+
+function genericQs(topic, style) {
+  const qs = [
+    {l:'Hook / Atención', q:`Para el post sobre "${topic.substring(0,60)}...": ¿cuál es el dato más sorprendente o el momento más memorable que podría capturar la atención en las primeras líneas?`},
+    {l:'Contexto / Problema', q:`¿Cuál era la situación o desafío inicial antes de lo que contás en el tema? ¿Qué problema existía?`},
+    {l:'Transformación / Resultado', q:`¿Qué lograste, cambió o aprendiste? Idealmente con números, métricas o ejemplos concretos.`},
+    {l:'CTA / Cierre', q:`¿Qué querés que haga o piense el lector al terminar de leer el post?`}
+  ];
+  return qs.map((q,i)=>`
+    <div class="qitem">
+      <div class="qlbl">${q.l}</div>
+      <div class="qtxt">${q.q}</div>
+      <textarea class="fta" id="qa-${i}" placeholder="Tu respuesta (opcional)..." style="min-height:58px;font-size:11px"></textarea>
+      <div class="qopt">Opcional.</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// GENERATION — fix #4 #5: robust, full text, editable
+// ══════════════════════════════════════════
+async function runGen() {
+  const prov = getProv(); if(!prov) return;
+  document.getElementById('gen-load').classList.add('vis');
+  document.getElementById('gen-res').style.display='none';
+
+  const topic      = document.getElementById('topic-in').value.trim();
+  const extra      = document.getElementById('extra-ctx')?.value||'';
+  const styleLabel = {storytelling:'Storytelling',valuebomb:'Value Bomb',opinion:'Opinión',informativo:'Informativo'}[selStyle_]||'Storytelling';
+  const lenSpec = {
+    short:  {words:'entre 80 y 120 palabras',  note:'Muy conciso, directo al punto. Sin relleno ni transiciones largas.'},
+    medium: {words:'entre 180 y 250 palabras',  note:'Extensión estándar de LinkedIn. Bien estructurado.'},
+    long:   {words:'entre 300 y 420 palabras',  note:'Desarrollo completo: contexto, desarrollo, reflexión y cierre.'},
+    xlong:  {words:'entre 500 y 700 palabras',  note:'Formato artículo largo. Podés usar subtítulos en negrita o listas numeradas. Ideal para contenido de alto valor y profundidad.'}
+  }[selLen_] || {words:'entre 180 y 250 palabras', note:'Extensión estándar de LinkedIn.'}; — check if elements exist (might not if AI questions hadn't loaded)
+  const answers = [0,1,2,3].map(i=>{
+    const el=document.getElementById('qa-'+i);
+    return el ? el.value.trim() : '';
+  }).filter(Boolean);
+
+  // Profile context
+  const profId = document.getElementById('fl-prof-sel')?.value||'';
+  const prof   = getProfs().find(p=>p.id===profId);
+  let profCtx  = '';
+  if(prof) profCtx=`\n\nPERFIL DEL AUTOR (seguí esto estrictamente):
+- Nombre/Rol: ${prof.name}${prof.role?' — '+prof.role:''}
+- Industria: ${prof.industry||'General'}
+- Audiencia objetivo: ${prof.audience||'Profesionales LinkedIn'}
+- Tono: ${(prof.tones||[]).join(', ')||'Profesional y directo'}
+- Voz y estilo: ${prof.voice||'Natural y directo, primera persona'}
+- Temas que domina: ${prof.topics||''}
+- Cosas a evitar: ${prof.avoid||'ninguna restricción específica'}${prof.examples?'\n\nEJEMPLOS DE POSTS REALES DEL AUTOR (aprendé esta voz):\n'+prof.examples.substring(0,900):''}`;
+
+  // News context — fix #4: clean serialization
+  let newsCtx = '';
+  if(selNews_.length) {
+    const newsLines = selNews_.map(n=>`• "${n.title}" (${n.source}${n.date?', '+n.date:''})`).join('\n');
+    newsCtx = `\n\nNOTICIAS ACTUALES A INCORPORAR (usá 1-2 como contexto o dato de apoyo, no las listes textualmente):\n${newsLines}`;
+  }
+
+  const msgs = ['Analizando tu tema...','Aplicando perfil de voz...','Generando los 3 posts...','Ajustando hooks...'];
+  let mi=0; const iv=setInterval(()=>{document.getElementById('gen-load-msg').textContent=msgs[mi=(mi+1)%msgs.length];},1000);
+
+  // fix #4: clean prompt with no escaping issues
+  const answerBlock = answers.length
+    ? '\n\nRESPUESTAS DEL AUTOR:\n' + ['Hook','Contexto','Valor','CTA'].map((l,i)=>answers[i]?l+': '+answers[i]:'').filter(Boolean).join('\n')
+    : '';
+
+  const prompt = [
+    'Sos un experto en contenido para LinkedIn especializado en Product Management, IA y SaaS en LATAM.',
+    profCtx,
+    '',
+    'TEMA DEL POST: ' + topic,
+    extra ? 'CONTEXTO ADICIONAL: ' + extra : '',
+    answerBlock,
+    'ESTILO PRINCIPAL: ' + styleLabel,
+    newsCtx,
+    '',
+    'Generá EXACTAMENTE 3 posts de LinkedIn en español neutro.',
+    'IMPORTANTE: Respondé ÚNICAMENTE con el JSON. Sin texto antes ni después. Sin markdown.',
+    '',
+    'REGLAS PARA CADA POST:',
+    '- Hook potente en las primeras 1-2 líneas (antes del "ver más")',
+    '- EXTENSIÓN OBLIGATORIA: ' + lenSpec.words + '. ' + lenSpec.note,
+    '- Saltos de línea naturales para facilitar la lectura en móvil (representados como \\n en el JSON)',
+    '- Máximo 2-3 emojis',
+    prof ? '- Mantené estrictamente la voz y tono del perfil' : '- Voz de senior PM / consultor con experiencia real en LATAM',
+    '- Terminá con CTA o pregunta que invite a conversación',
+    '- Post 1: ' + styleLabel,
+    '- Post 2: Value Bomb (3-5 aprendizajes accionables)',
+    '- Post 3: Opinión directa (posición clara que puede generar debate)',
+    '',
+    'FORMATO JSON (respondé EXACTAMENTE con esta estructura):',
+    '{"posts":[{"style":"' + styleLabel + '","hook":"primeras 2 líneas exactas del post","body":"post completo separando párrafos con \\n\\n"},{"style":"Value Bomb","hook":"primeras 2 líneas exactas","body":"post completo"},{"style":"Opinión","hook":"primeras 2 líneas exactas","body":"post completo"}]}'
+  ].filter(x=>x!==undefined).join('\n');
+
+  try {
+    const raw = await prov.call(prompt, prov.key);
+    clearInterval(iv);
+
+    // Robust JSON extraction
+    let parsed;
+    try {
+      const clean = raw.replace(/```json|```/g,'').trim();
+      const match = clean.match(/\{[\s\S]*\}/);
+      parsed = JSON.parse(match ? match[0] : clean);
+    } catch(e) {
+      parsed = {posts:[]};
+    }
+
+    const sc = {Storytelling:'gstory','Value Bomb':'gvalue',Opinión:'gopin',Informativo:'gvalue'};
+    const grid = document.getElementById('gen-grid');
+
+    if(!parsed.posts?.length) {
+      grid.innerHTML = `<div style="color:var(--accent3);font-size:12px;padding:16px;grid-column:span 3">
+        No se pudo parsear la respuesta. Intentá de nuevo.<br>
+        <details style="margin-top:8px"><summary style="cursor:pointer;font-size:10px;color:var(--text3)">Ver respuesta recibida</summary>
+        <pre style="font-size:9px;margin-top:6px;white-space:pre-wrap;color:var(--text3);max-height:200px;overflow:auto">${raw.substring(0,600)}</pre></details>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="goStep(3)">← Volver y reintentar</button>
+      </div>`;
+    } else {
+      // fix #5: show full body, make cards expandable, editor works
+      grid.innerHTML = parsed.posts.map((p,i)=>`
+        <div class="gencard" id="gc-${i}">
+          <div class="gbadge ${sc[p.style]||'gvalue'}">${p.style}</div>
+          <div class="ghook">${(p.hook||'').replace(/\n/g,'<br>')}</div>
+          <div class="gbody">${(p.body||'').replace(/\n/g,'<br>')}</div>
+          <div class="gacts">
+            <button class="btn btn-primary btn-sm" onclick="selPost(${i},${JSON.stringify(p.body)})">Editar ↓</button>
+            <button class="btn btn-ghost btn-sm" onclick="qkDraft(${JSON.stringify(p.body)},${JSON.stringify(p.style)})">💾 Borrador</button>
+            <button class="btn btn-ghost btn-sm" onclick="copyStr(${JSON.stringify(p.body)})">⎘</button>
+          </div>
+        </div>`).join('');
+
+      // Save to history — fix #6
+      CU.generated = (CU.generated||0) + 3;
+      CU.history = CU.history||[];
+      const profName = prof ? prof.name : '';
+      parsed.posts.forEach(p => {
+        CU.history.push({
+          hook: (p.hook||'Post generado').substring(0,80),
+          body: p.body||'',
+          style: p.style,
+          time: nowStr(),
+          ts: Date.now(),
+          provider: prov.name,
+          topic: topic.substring(0,80),
+          profile: profName
+        });
+      });
+      saveCU(); refreshAll();
+    }
+
+  } catch(err) {
+    clearInterval(iv);
+    document.getElementById('gen-grid').innerHTML = `<div style="color:var(--accent3);font-size:12px;padding:16px;grid-column:span 3">
+      <strong>Error con ${prov.name}:</strong><br>${err.message||'Sin respuesta del servidor'}<br><br>
+      <button class="btn btn-ghost btn-sm" onclick="navigate('api-settings',null)">Revisar API Keys</button>
+      <button class="btn btn-ghost btn-sm" onclick="goStep(3)">← Volver</button>
+    </div>`;
+  }
+
+  document.getElementById('gen-load').classList.remove('vis');
+  document.getElementById('gen-res').style.display='block';
+}
+
+// fix #5: editor works, saves, copies
+function selPost(i, body) {
+  document.querySelectorAll('.gencard').forEach(c=>c.classList.remove('selp'));
+  document.getElementById('gc-'+i)?.classList.add('selp');
+  const area = document.getElementById('post-ed-area');
+  area.style.display='block';
+  document.getElementById('post-ed').value = body;
+  document.getElementById('post-ed-saved').textContent='';
+  updCharCt();
+  area.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function updCharCt() {
+  const v=document.getElementById('post-ed')?.value||'';
+  document.getElementById('char-ct').textContent=v.length+' / 3000 caracteres';
+}
+document.getElementById('post-ed')?.addEventListener('input', updCharCt);
+
+function saveDraftEd() {
+  const b = document.getElementById('post-ed').value.trim();
+  if(!b){toast('El editor está vacío');return;}
+  if(window._editingDraftIdx>=0) {
+    // update existing draft
+    CU.drafts[window._editingDraftIdx].body=b;
+    CU.drafts[window._editingDraftIdx].time=nowStr();
+  } else {
+    CU.drafts=CU.drafts||[];
+    CU.drafts.push({body:b,style:'Manual',hook:b.substring(0,80),time:nowStr()});
+  }
+  saveCU(); refreshAll();
+  document.getElementById('post-ed-saved').textContent='✓ Guardado';
+  toast('Borrador guardado ✓');
+}
+
+function pubFromEd() {
+  const b = document.getElementById('post-ed').value.trim();
+  if(!b){toast('El editor está vacío');return;}
+  CU.published=CU.published||[];
+  CU.published.push({body:b,style:'Publicado',hook:b.substring(0,80),time:nowStr()});
+  saveCU(); refreshAll(); toast('✓ Marcado como publicado');
+}
+
+function copyPost() {
+  const b=document.getElementById('post-ed').value;
+  navigator.clipboard.writeText(b).then(()=>toast('Copiado al portapapeles ✓')).catch(()=>toast('Error al copiar'));
+}
+
+function copyStr(s) {
+  navigator.clipboard.writeText(s).then(()=>toast('Copiado ✓')).catch(()=>{});
+}
+
+function qkDraft(body,style) {
+  CU.drafts=CU.drafts||[];
+  CU.drafts.push({body,style,hook:body.substring(0,80),time:nowStr()});
+  saveCU(); refreshAll(); toast('Borrador guardado ✓');
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function nowStr() { return new Date().toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}); }
+function toast(msg) {
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.style.display='block';
+  clearTimeout(window._tt);
+  window._tt=setTimeout(()=>{el.style.display='none';},2600);
+}
+
+// MODAL BACKDROP CLOSE
+document.getElementById('prof-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeProfModal();});
+document.getElementById('hist-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeHistModal();});
+
+// BOOT
+tryAutoLogin();
+</script>
+</body>
+</html>
